@@ -554,6 +554,11 @@ discarded; only the report remains. A sample run takes about 35–45 seconds.
 - **PostgreSQL** was verified through the compose `postgres` profile (PostgreSQL 16.15): seeding,
   `/readyz`, the full frontend/API smoke script, and a 10-way concurrent `place_order` race on a single
   confirmation (one `200`, nine `409 CONFIRMATION_ALREADY_USED`, one persisted order).
+- **Render**: `render.yaml` defines a free Docker web service (`runtime: docker`, `/readyz` health
+  check, Render-generated `JWT_SECRET`, `RENDER_EXTERNAL_HOSTNAME` auto-added to the MCP Host/Origin
+  allowlist). The Render-like runtime was verified locally: the image listened on `PORT=10000`,
+  passed all 50 smoke checks, accepted `Host: twiggy-genie.onrender.com` on `/mcp`, and rejected a
+  forged host with `421`.
 - **CI** (`.github/workflows/ci.yml`): Python 3.11 + Node 24; dataset validation with archive
   signature, `pytest -q`, `npm ci && npm run typecheck && npm run export`, and the full evaluation
   runner; uploads evaluation reports as artifacts.

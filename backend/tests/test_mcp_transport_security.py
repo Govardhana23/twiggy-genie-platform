@@ -76,3 +76,18 @@ def test_origin_only_configuration_still_rejects_unknown_hosts(monkeypatch):
     assert security is not None
     assert security.allowed_hosts == ["127.0.0.1:*", "localhost:*", "[::1]:*"]
     assert "https://genie.example.com" in security.allowed_origins
+
+
+def test_render_external_hostname_is_allowed_automatically(monkeypatch):
+    monkeypatch.setattr(mcp_server.settings, "mcp_allowed_hosts", "")
+    monkeypatch.setattr(mcp_server.settings, "mcp_allowed_origins", "")
+    monkeypatch.setattr(mcp_server.settings, "render_external_hostname", "twiggy-genie.onrender.com")
+    security = build_transport_security()
+    assert security is not None
+    assert "twiggy-genie.onrender.com" in security.allowed_hosts
+    assert "https://twiggy-genie.onrender.com" in security.allowed_origins
+    middleware = TransportSecurityMiddleware(security)
+    assert middleware._validate_host("twiggy-genie.onrender.com") is True
+    assert middleware._validate_origin("https://twiggy-genie.onrender.com") is True
+    assert middleware._validate_host("evil.onrender.com") is False
+    assert middleware._validate_host("127.0.0.1:8000") is True

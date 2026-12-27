@@ -73,6 +73,10 @@ class Settings(BaseSettings):
     # scheme://host entries for browser-based MCP clients (usually optional).
     mcp_allowed_hosts: str = ""
     mcp_allowed_origins: str = ""
+    # Automatically injected by Render into every service (e.g.
+    # "twiggy-genie.onrender.com"). When present, it is added to the MCP
+    # Host/Origin allowlist so the deployed /mcp endpoint works out of the box.
+    render_external_hostname: str = ""
 
     @field_validator("database_url")
     @classmethod
@@ -90,11 +94,21 @@ class Settings(BaseSettings):
 
     @property
     def mcp_allowed_host_list(self) -> list[str]:
-        return [h.strip() for h in self.mcp_allowed_hosts.split(",") if h.strip()]
+        hosts = [h.strip() for h in self.mcp_allowed_hosts.split(",") if h.strip()]
+        render_host = self.render_external_hostname.strip().removeprefix("https://").removeprefix("http://").strip("/")
+        if render_host and render_host not in hosts:
+            hosts.append(render_host)
+        return hosts
 
     @property
     def mcp_allowed_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.mcp_allowed_origins.split(",") if o.strip()]
+        origins = [o.strip() for o in self.mcp_allowed_origins.split(",") if o.strip()]
+        render_host = self.render_external_hostname.strip().removeprefix("https://").removeprefix("http://").strip("/")
+        if render_host:
+            render_origin = f"https://{render_host}"
+            if render_origin not in origins:
+                origins.append(render_origin)
+        return origins
 
     @property
     def is_production(self) -> bool:
