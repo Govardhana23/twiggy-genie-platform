@@ -261,6 +261,12 @@ sequenceDiagram
 - The MCP runtime (`FastMCP` + session manager) is created in the FastAPI lifespan via
   `reset_mcp_runtime()`; `/mcp` is a raw Starlette `Route` appended after the REST routes and before
   the SPA catch-all so the MCP SDK controls its own protocol (methods, status codes, headers).
+- **Header validation** — FastMCP's DNS-rebinding protection validates the `Host` and any `Origin`
+  header on every `/mcp` request. Only localhost variants are accepted by default. When
+  `MCP_ALLOWED_HOSTS` / `MCP_ALLOWED_ORIGINS` are set, the localhost defaults are kept and the configured
+  public entries are appended (a bare hostname also matches with any port) — so the endpoint works
+  behind a reverse proxy or tunnel without disabling the protection. Unlisted hosts receive
+  `421 Misdirected Request`.
 - Tool argument errors and business errors are raised as `ToolError(json.dumps({"error": envelope}))`.
   The SDK returns `isError: true` with text `Error executing tool <name>: {"error":{...}}`.
 - Unknown arguments are ignored (`extra="ignore"` on `ToolInput`) for compatibility with generic MCP
@@ -542,11 +548,19 @@ discarded; only the report remains. A sample run takes about 35–45 seconds.
 - **Security middleware**: request body limit (1 MB → 413 `PAYLOAD_TOO_LARGE`), security headers
   (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, CSP for static assets), CORS limited
   to configured origins + localhost for dev.
+- **Reverse proxy / tunnel**: set `MCP_ALLOWED_HOSTS` to the public hostname (and
+  `MCP_ALLOWED_ORIGINS` for browser-origin MCP clients) so `/mcp` does not answer `421 Misdirected
+  Request`; localhost stays allowed.
+- **PostgreSQL** was verified through the compose `postgres` profile (PostgreSQL 16.15): seeding,
+  `/readyz`, the full frontend/API smoke script, and a 10-way concurrent `place_order` race on a single
+  confirmation (one `200`, nine `409 CONFIRMATION_ALREADY_USED`, one persisted order).
 - **CI** (`.github/workflows/ci.yml`): Python 3.11 + Node 24; dataset validation with archive
   signature, `pytest -q`, `npm ci && npm run typecheck && npm run export`, and the full evaluation
   runner; uploads evaluation reports as artifacts.
-- **Limitations**: no external hosting/public URL or GitHub push was performed in the build environment;
-  payment and delivery tracking are simulated; the default agent is deterministic/offline.
+- **Limitations**: no permanent external hosting, durable public URL or GitHub push was performed (no
+  credentials were available); public access was verified temporarily through a Cloudflare Quick Tunnel
+  with `MCP_ALLOWED_HOSTS` set. Payment and delivery tracking are simulated; the default agent is
+  deterministic/offline.
 
 ---
 

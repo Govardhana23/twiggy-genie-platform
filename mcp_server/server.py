@@ -8,12 +8,70 @@ from typing import Annotated, Any, Literal
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.fastmcp.server import StreamableHTTPASGIApp
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from backend.app.config import settings
 from backend.app.db import SessionLocal
 from backend.app.errors import AppError
 from backend.app.services.tools import invoke_tool
+
+# Hosts/origins accepted by the SDK's DNS-rebinding protection when the server
+# runs on localhost. Kept alongside any configured public values.
+_LOCAL_ALLOWED_HOSTS = ("127.0.0.1:*", "localhost:*", "[::1]:*")
+_LOCAL_ALLOWED_ORIGINS = ("http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*")
+
+
+def _expand_host(entry: str) -> list[str]:
+    """Allow a bare hostname with or without an explicit port."""
+    entry = entry.strip()
+    if not entry:
+        return []
+    if ":" in entry:  # already has a port, is host:* or is an IPv6 literal
+        return [entry]
+    return [entry, f"{entry}:*"]
+
+
+def _expand_origin(entry: str) -> list[str]:
+    """Allow a bare scheme://host origin with or without an explicit port."""
+    entry = entry.strip()
+    if not entry:
+        return []
+    scheme, sep, authority = entry.partition("://")
+    if not sep or not authority or ":" in authority or entry.endswith(":*"):
+        return [entry]
+    return [entry, f"{entry}:*"]
+
+
+def build_transport_security() -> TransportSecuritySettings | None:
+    """Settings for FastMCP's Host/Origin validation.
+
+    With no extra configuration, return None so the SDK applies its default
+    localhost-only DNS-rebinding protection. When MCP_ALLOWED_HOSTS /
+    MCP_ALLOWED_ORIGINS are set, keep the localhost defaults and append the
+    configured public values (required behind a domain, proxy or tunnel).
+    """
+    extra_hosts = settings.mcp_allowed_host_list
+    extra_origins = settings.mcp_allowed_origin_list
+    if not extra_hosts and not extra_origins:
+        return None
+    hosts: list[str] = []
+    for item in [*_LOCAL_ALLOWED_HOSTS, *extra_hosts]:
+        for expanded in _expand_host(item):
+            if expanded not in hosts:
+                hosts.append(expanded)
+    origins: list[str] = []
+    for item in [*_LOCAL_ALLOWED_ORIGINS, *extra_origins]:
+        for expanded in _expand_origin(item):
+            if expanded not in origins:
+                origins.append(expanded)
+    return TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=hosts,
+        allowed_origins=origins,
+    )
+
 
 mcp = FastMCP(
     name="twiggy-genie",
@@ -30,6 +88,7 @@ mcp = FastMCP(
     json_response=True,
     streamable_http_path="/mcp",
     log_level="WARNING",
+    transport_security=build_transport_security(),
 )
 
 

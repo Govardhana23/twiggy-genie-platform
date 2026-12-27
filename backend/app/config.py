@@ -64,6 +64,16 @@ class Settings(BaseSettings):
     # CORS ------------------------------------------------------------------
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000,http://127.0.0.1:8000"
 
+    # MCP transport security ------------------------------------------------
+    # The MCP endpoint validates Host/Origin headers against localhost by
+    # default (DNS-rebinding protection). When the app is served behind a
+    # domain, reverse proxy or tunnel, list the public Host(s) here as a
+    # comma-separated allowlist, e.g. "genie.example.com" or
+    # "genie.example.com:8443". A bare host also allows any port. Origins are
+    # scheme://host entries for browser-based MCP clients (usually optional).
+    mcp_allowed_hosts: str = ""
+    mcp_allowed_origins: str = ""
+
     @field_validator("database_url")
     @classmethod
     def _normalise_database_url(cls, value: str) -> str:
@@ -77,6 +87,14 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def mcp_allowed_host_list(self) -> list[str]:
+        return [h.strip() for h in self.mcp_allowed_hosts.split(",") if h.strip()]
+
+    @property
+    def mcp_allowed_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.mcp_allowed_origins.split(",") if o.strip()]
 
     @property
     def is_production(self) -> bool:

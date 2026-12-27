@@ -12,6 +12,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env or your shell (at least 16 characters)}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      # Public Host(s) allowed on /mcp when served behind a domain/proxy/tunnel
+      # (localhost is always allowed). Example: MCP_ALLOWED_HOSTS=genie.example.com
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
       # Optional LLM-assisted intent parsing. Every tool call and safety check
       # stays deterministic and server-enforced whether or not this is set.
       LLM_API_KEY: ${LLM_API_KEY:-}

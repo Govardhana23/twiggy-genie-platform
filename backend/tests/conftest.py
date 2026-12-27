@@ -28,6 +28,8 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["AUTO_SEED"] = "true"
 os.environ["JWT_SECRET"] = "pytest-only-secret-for-twiggy-genie-tests-0123456789"
 os.environ["LLM_API_KEY"] = ""
+os.environ["MCP_ALLOWED_HOSTS"] = ""
+os.environ["MCP_ALLOWED_ORIGINS"] = ""
 os.environ["PYTHONIOENCODING"] = "utf-8"
 
 from fastapi.testclient import TestClient  # noqa: E402

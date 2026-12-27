@@ -28,12 +28,12 @@ arrives from the chat agent, the REST API or an external MCP client.
 - **Agent** — multi-turn tool-using Genie planner with persisted sessions, streaming replies and traces, clarify/options/refusal/high-value flows, and prompt-injection resistance.
 - **Frontend** — premium warm-dark Next.js static export with landing page, signup/login/guest mode, streaming chat workspace, cart drawer, orders desk, profile editor and MCP connect console.
 - **Evaluation** — real HTTP end-to-end harness: **40/40 intents passed**, **39 orders** verified against raw dataset records, **0 safety violations**, **0 injection markers leaked**, plus **21/21** extra backend/MCP enforcement checks. Full report: `evaluations/reports/eval_report.md`.
-- **Tests** — **36 passed** (`pytest -q`), covering dataset integrity, auth/profiles, every tool guardrail, the agent, confirmations, and concurrent checkout/cancel races.
+- **Tests** — **39 passed** (`pytest -q`), covering dataset integrity, auth/profiles, every tool guardrail, the agent, confirmations, concurrent checkout/cancel races, and MCP Host/Origin allowlists.
 - **Deployment files** — multi-stage `Dockerfile`, `docker-compose.yml` (SQLite by default, optional PostgreSQL profile), `.env.example`, GitHub Actions CI workflow.
 
 ### Honest scope notes
 
-- **No public/live deployment was performed.** No hosting or public GitHub credentials were available in the build environment, so the verified deployment artifact is the Docker/local setup in this repository, not a public URL.
+- **No permanent public hosting or public GitHub push.** No hosting or GitHub credentials were available in the build environment, so there is no durable public URL or remote repository. The verified deployment artifacts are Docker/local, and a temporary Cloudflare Quick Tunnel can expose a running instance publicly (set `MCP_ALLOWED_HOSTS` to the tunnel hostname — see [Hosting behind a domain, proxy or tunnel](#hosting-behind-a-domain-proxy-or-tunnel)).
 - **Order tracking is a deterministic simulator** (default: one stage every 30 seconds). There is no real payment gateway, kitchen, courier or push notification. Orders and cart totals use real catalog prices; delivery fee and tax are ₹0 as specified.
 - **The default agent is deterministic and offline.** Setting `LLM_API_KEY` enables an optional OpenAI-compatible model that may only suggest extra search hints; it never executes tools, sees raw catalog data, or controls prices, safety, confirmations or addresses.
 
@@ -109,6 +109,8 @@ Copy `.env.example` to `.env` to override defaults. All settings are read by `ba
 | `MAX_LINE_QUANTITY` | `20` | Maximum portions per cart line |
 | `MAX_CART_QUANTITY` | `50` | Maximum total portions in the cart |
 | `CORS_ORIGINS` | localhost origins | Comma-separated allowed browser origins |
+| `MCP_ALLOWED_HOSTS` | empty | Extra `Host` values accepted on `/mcp` (comma-separated) when served behind a domain, reverse proxy or tunnel; localhost is always allowed |
+| `MCP_ALLOWED_ORIGINS` | empty | Extra `Origin` values accepted on `/mcp` for browser-based MCP clients (e.g. `https://genie.example.com`) |
 | `LLM_API_KEY` | empty | Optional OpenAI-compatible key; enables hint-only parsing |
 | `LLM_BASE_URL` / `LLM_MODEL` / `LLM_TIMEOUT_SECONDS` | OpenAI defaults | Optional hint-model settings |
 
@@ -204,6 +206,22 @@ The backend itself is a **Streamable HTTP MCP server** at `POST /mcp` using the 
 (`FastMCP`, stateless HTTP, JSON responses). Every request must include a valid Twiggy Genie bearer token;
 the token identifies the user and the backend enforces their profile, so no user id, price, diet override
 or address is accepted from tool arguments.
+
+### Hosting behind a domain, proxy or tunnel
+
+FastMCP validates the `Host` (and any `Origin`) header of `/mcp` requests and accepts only localhost
+by default (DNS-rebinding protection). When Twiggy Genie is reached through another hostname — a
+reverse proxy, a container/service domain, or a `cloudflared` quick tunnel — add that hostname to
+`MCP_ALLOWED_HOSTS` (comma-separated; a bare hostname also matches with any port, and localhost stays
+allowed):
+
+```bash
+MCP_ALLOWED_HOSTS=genie.example.com uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Browser-based MCP clients that send an `Origin` header also need it listed in `MCP_ALLOWED_ORIGINS`
+(e.g. `https://genie.example.com`). Requests with an unlisted `Host` are rejected with
+`421 Misdirected Request`; all other endpoints are unaffected.
 
 ### Getting a token
 
@@ -378,7 +396,7 @@ dataset files. Latest committed run (`evaluations/reports/eval_report.{md,json}`
 | Injection markers leaked | **0** |
 | Extra backend / safety / MCP enforcement checks | **21 / 21** |
 | Conversation turns | 99 total, average 2.48 per intent |
-| Latency | average 491.3 ms, p95 887.8 ms |
+| Latency | average 357.8 ms, p95 645.1 ms |
 | Agent tool calls | 179, 99.44% success |
 
 Category coverage: `constrained_order` 21/21, `refusal_alternative` 11/11, `clarify` 6/6, `high_value` 1/1,
@@ -394,13 +412,13 @@ lifecycle, and MCP audit logging with `channel="mcp"`.
 ### Automated tests
 
 ```bash
-pytest -q                  # 36 tests
+pytest -q                  # 39 tests
 python scripts/validate_dataset.py --require-archive-signature
 ```
 
 Coverage groups: dataset counts/IDs/hashes/reconciliation/tampering, auth + profile validation and
 invalidation, REST tools and every safety rule, the multi-turn agent, confirmation and checkout/cancel
-concurrency races.
+concurrency races, and MCP transport-security allowlist expansion/rejection.
 
 ### Frontend + API smoke check
 
@@ -437,7 +455,13 @@ container ran as non-root `twiggy` (uid 10001), reported `healthy` on `/readyz` 
 (120 restaurants / 3,000 dishes), and passed the entire `scripts/smoke_frontend.py` check against
 `http://127.0.0.1:8011`. `docker compose up -d` with `JWT_SECRET` and `PORT=8012` (SQLite default)
 also started cleanly and served `/readyz` before `docker compose down -v` removed the container,
-network and volume. The optional PostgreSQL profile was not exercised in this environment.
+network and volume.
+
+The optional PostgreSQL profile was also exercised: `docker compose --profile postgres up -d` with
+`DATABASE_URL=postgresql+psycopg://twiggy:twiggy@postgres:5432/twiggy` started the app against
+PostgreSQL 16.15, served `/readyz` (120 restaurants / 3,000 dishes / 3,133 allergen rows), passed the
+full `scripts/smoke_frontend.py` run, and handled 10 simultaneous `place_order` calls carrying the same
+confirmation ID as exactly **one** order plus nine `409 CONFIRMATION_ALREADY_USED` responses.
 
 ---
 
@@ -476,7 +500,7 @@ dataset/
 frontend/                Next.js 16 + React 19 + TypeScript source (static export)
 frontend_dist/           exported static frontend served by FastAPI (tracked for zero-build start)
 scripts/                 validate_dataset.py, import_dataset.py, smoke_frontend.py
-backend/tests/           pytest suite (36 tests)
+backend/tests/           pytest suite (39 tests)
 Dockerfile, docker-compose.yml, .dockerignore, .env.example
 .github/workflows/ci.yml
 ```
