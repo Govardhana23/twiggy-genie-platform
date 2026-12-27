@@ -17,6 +17,7 @@ arrives from the chat agent, the REST API or an external MCP client.
 | Source dataset | `dataset/raw/twiggy_genie_v1/` |
 | Evaluation report | [`evaluations/reports/eval_report.md`](evaluations/reports/eval_report.md) |
 | Public repository | <https://github.com/Govardhana23/twiggy-genie-platform> |
+| Live app (public) | <https://govardhana23.github.io/twiggy-genie-platform/> → <https://dose-releases-southampton-ahead.trycloudflare.com/> |
 | Architecture deep-dive | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 
 ---
@@ -32,10 +33,11 @@ arrives from the chat agent, the REST API or an external MCP client.
 - **Tests** — **39 passed** (`pytest -q`), covering dataset integrity, auth/profiles, every tool guardrail, the agent, confirmations, concurrent checkout/cancel races, and MCP Host/Origin allowlists.
 - **Deployment files** — multi-stage `Dockerfile`, `docker-compose.yml` (SQLite by default, optional PostgreSQL profile), `.env.example`, GitHub Actions CI workflow.
 - **Public repository** — published at [Govardhana23/twiggy-genie-platform](https://github.com/Govardhana23/twiggy-genie-platform) (public, branch `main`).
+- **Live public access** — running now at <https://dose-releases-southampton-ahead.trycloudflare.com/> (HTTPS via Cloudflare Quick Tunnel, `MCP_ALLOWED_HOSTS` set to the tunnel host). The stable entry link <https://govardhana23.github.io/twiggy-genie-platform/> (GitHub Pages, `docs/index.html`) redirects to the live instance; verified externally with DNS-over-HTTPS and a third-party fetch (`/readyz` 200 with all 120 restaurants / 3,000 dishes / 40 intents).
 
 ### Honest scope notes
 
-- **Public code, no permanent public hosting.** The source is published at [Govardhana23/twiggy-genie-platform](https://github.com/Govardhana23/twiggy-genie-platform). No hosting credentials were available, so there is no durable public URL; the verified deployment artifacts are Docker/local, and a temporary Cloudflare Quick Tunnel can expose a running instance publicly (set `MCP_ALLOWED_HOSTS` to the tunnel hostname — see [Hosting behind a domain, proxy or tunnel](#hosting-behind-a-domain-proxy-or-tunnel)).
+- **Live now via an encrypted tunnel; permanent hosting still needs a cloud account.** The app is publicly reachable at <https://dose-releases-southampton-ahead.trycloudflare.com/> and through the GitHub Pages redirect <https://govardhana23.github.io/twiggy-genie-platform/>. Because no hosting-provider credentials exist on the build machine (only GitHub access), the instance runs on the development host through a Cloudflare Quick Tunnel rather than a permanent 24/7 cloud service — it stays online while that host and tunnel process are running. For always-on hosting, deploy the included `Dockerfile` to any container host and set `JWT_SECRET`, a persistent `DATABASE_URL`, and `MCP_ALLOWED_HOSTS` to the public hostname.
 - **Order tracking is a deterministic simulator** (default: one stage every 30 seconds). There is no real payment gateway, kitchen, courier or push notification. Orders and cart totals use real catalog prices; delivery fee and tax are ₹0 as specified.
 - **The default agent is deterministic and offline.** Setting `LLM_API_KEY` enables an optional OpenAI-compatible model that may only suggest extra search hints; it never executes tools, sees raw catalog data, or controls prices, safety, confirmations or addresses.
 
