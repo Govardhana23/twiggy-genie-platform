@@ -557,10 +557,10 @@ discarded; only the report remains. A sample run takes about 35–45 seconds.
 - **CI** (`.github/workflows/ci.yml`): Python 3.11 + Node 24; dataset validation with archive
   signature, `pytest -q`, `npm ci && npm run typecheck && npm run export`, and the full evaluation
   runner; uploads evaluation reports as artifacts.
-- **Limitations**: no permanent external hosting, durable public URL or GitHub push was performed (no
-  credentials were available); public access was verified temporarily through a Cloudflare Quick Tunnel
-  with `MCP_ALLOWED_HOSTS` set. Payment and delivery tracking are simulated; the default agent is
-  deterministic/offline.
+- **Limitations**: the source is published publicly at <https://github.com/Govardhana23/twiggy-genie-platform>,
+  but no permanent external hosting or durable public URL was provisioned (no hosting credentials).
+  Public access was verified temporarily through a Cloudflare Quick Tunnel with `MCP_ALLOWED_HOSTS`
+  set. Payment and delivery tracking are simulated; the default agent is deterministic/offline.
 
 ---
 

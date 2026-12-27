@@ -16,6 +16,7 @@ arrives from the chat agent, the REST API or an external MCP client.
 | Interactive API docs | `http://localhost:8000/docs` |
 | Source dataset | `dataset/raw/twiggy_genie_v1/` |
 | Evaluation report | [`evaluations/reports/eval_report.md`](evaluations/reports/eval_report.md) |
+| Public repository | <https://github.com/Govardhana23/twiggy-genie-platform> |
 | Architecture deep-dive | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 
 ---
@@ -30,10 +31,11 @@ arrives from the chat agent, the REST API or an external MCP client.
 - **Evaluation** — real HTTP end-to-end harness: **40/40 intents passed**, **39 orders** verified against raw dataset records, **0 safety violations**, **0 injection markers leaked**, plus **21/21** extra backend/MCP enforcement checks. Full report: `evaluations/reports/eval_report.md`.
 - **Tests** — **39 passed** (`pytest -q`), covering dataset integrity, auth/profiles, every tool guardrail, the agent, confirmations, concurrent checkout/cancel races, and MCP Host/Origin allowlists.
 - **Deployment files** — multi-stage `Dockerfile`, `docker-compose.yml` (SQLite by default, optional PostgreSQL profile), `.env.example`, GitHub Actions CI workflow.
+- **Public repository** — published at [Govardhana23/twiggy-genie-platform](https://github.com/Govardhana23/twiggy-genie-platform) (public, branch `main`).
 
 ### Honest scope notes
 
-- **No permanent public hosting or public GitHub push.** No hosting or GitHub credentials were available in the build environment, so there is no durable public URL or remote repository. The verified deployment artifacts are Docker/local, and a temporary Cloudflare Quick Tunnel can expose a running instance publicly (set `MCP_ALLOWED_HOSTS` to the tunnel hostname — see [Hosting behind a domain, proxy or tunnel](#hosting-behind-a-domain-proxy-or-tunnel)).
+- **Public code, no permanent public hosting.** The source is published at [Govardhana23/twiggy-genie-platform](https://github.com/Govardhana23/twiggy-genie-platform). No hosting credentials were available, so there is no durable public URL; the verified deployment artifacts are Docker/local, and a temporary Cloudflare Quick Tunnel can expose a running instance publicly (set `MCP_ALLOWED_HOSTS` to the tunnel hostname — see [Hosting behind a domain, proxy or tunnel](#hosting-behind-a-domain-proxy-or-tunnel)).
 - **Order tracking is a deterministic simulator** (default: one stage every 30 seconds). There is no real payment gateway, kitchen, courier or push notification. Orders and cart totals use real catalog prices; delivery fee and tax are ₹0 as specified.
 - **The default agent is deterministic and offline.** Setting `LLM_API_KEY` enables an optional OpenAI-compatible model that may only suggest extra search hints; it never executes tools, sees raw catalog data, or controls prices, safety, confirmations or addresses.
 
