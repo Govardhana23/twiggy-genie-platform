@@ -1,0 +1,5 @@
+# Preserve the supplied raw dataset byte-for-byte. The raw CSVs use CRLF line
+# endings and the pinned SHA-256 hashes (and archive signature verification)
+# depend on the exact original bytes, so disable Git line-ending conversion on
+# every platform.
+dataset/raw/** -text
