@@ -1,0 +1,31 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/12zzghlqdi8c5.js"
+3:"/_next/static/chunks/16eztdr6ruwcf.js"
+4:I[11414,["$2","$3"],"Providers"]
+5:I[9616,["$2","$3"],"SiteHeader"]
+6:I[28587,["$2","$3"],"CartDrawer"]
+7:I[39756,["$2","$3"],"default"]
+8:I[37457,["$2","$3"],"default"]
+9:I[22016,["$2","$3"],""]
+d:I[47257,["$2","$3"],"ClientPageRoot"]
+e:"/_next/static/chunks/2ve_cjl72w833.js"
+f:I[27426,["$2","$3","$e"],"default"]
+12:I[97367,["$2","$3"],"OutletBoundary"]
+13:"$Sreact.suspense"
+15:"ViewportBoundary"
+16:I[97367,["$2","$3"],"$15"]
+18:"MetadataBoundary"
+19:I[97367,["$2","$3"],"$18"]
+1b:I[68027,["$2","$3"],"default",1]
+:HL["/_next/static/chunks/2u40ncyi-v6yt.css","style"]
+b:X
+c:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$Ld",null,{"Component":"$f","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@10","$@11"]}}],[["$","script","script-0",{"src":"/_next/static/chunks/2ve_cjl72w833.js","async":true,"nonce":"$undefined"}]],["$","$L12",null,{"children":["$","$13",null,{"name":"Next.MetadataOutlet","children":"$@14"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":"orders","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$b"},"c":"$Qc"}]]
+0:{"P":null,"c":["","orders",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2u40ncyi-v6yt.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/16eztdr6ruwcf.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L4",null,{"children":[["$","$L5",null,{}],["$","$L6",null,{}],["$","main",null,{"className":"app-main","children":["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"not-found","children":[["$","span",null,{"className":"eyebrow","children":"404 · off the menu"}],["$","h1",null,{"children":["This dish isn't in the ",["$","em",null,{"children":"catalog."}]]}],["$","p",null,{"children":"The page you were looking for doesn't exist. Genie only serves what's real — so here are real routes instead."}],["$","div",null,{"className":"hero-cta hero-cta-center","children":[["$","$L9",null,{"href":"/","className":"btn btn-primary btn-lg","children":[["$","svg",null,{"width":17,"height":17,"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","aria-hidden":"true","focusable":"false","children":[["$","circle",null,{"cx":"11","cy":"11","r":"6.8"}],["$","path",null,{"d":"M16 16l4.5 4.5"}]]}]," Back home"]}],["$","$L9",null,{"href":"/chat","className":"btn btn-secondary btn-lg","children":["Ask Genie ",["$","svg",null,{"width":16,"height":16,"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","aria-hidden":"true","focusable":"false","children":["$","path",null,{"d":"M4.5 12h15M13.5 6l6 6-6 6"}]}]]}]]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]}]}]]}],"p":false,"v":null},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L16",null,{"children":"$L17"}],["$","$L19",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$13",null,{"name":"Next.Metadata","children":"$L1a"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1b",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2u40ncyi-v6yt.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"08rEowYRwKL6Jh2a6Cl-G"}
+b:C
+10:{}
+11:"$c:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+17:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0d0b0a"}]]
+1c:I[27201,["$2","$3"],"IconMark"]
+14:null
+1a:[["$","title","0",{"children":"Twiggy Genie — Food, granted wisely"}],["$","meta","1",{"name":"description","content":"Twiggy Genie is a real food-ordering agent with backend-enforced dietary safety, allergen checks, database prices, explicit confirmations and a Streamable HTTP MCP server."}],["$","meta","2",{"name":"application-name","content":"Twiggy Genie"}],["$","link","3",{"rel":"icon","href":"/icon.svg?icon.37vd57nfds5n7.svg","sizes":"any","type":"image/svg+xml"}],["$","$L1c","4",{}]]

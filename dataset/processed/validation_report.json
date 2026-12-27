@@ -1,0 +1,91 @@
+{
+  "dataset_version": "twiggy_genie_v1",
+  "dataset_sha256": "d21f29984cfee805e6ce75beacf707a6ceac95448f9fcfe435d171ddc2c13c20",
+  "file_hashes": {
+    "README.md": "15ee2593a9cf02bf73914b46c2cd5a4428fb03dbbb85daa2b59443a3c3c320b2",
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "archive": {
+    "checked": true,
+    "present": true,
+    "archive_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+    "entries_match": true
+  },
+  "counts": {
+    "restaurants": 120,
+    "dishes": 3000,
+    "intents": 40
+  },
+  "json_csv_mismatches": 0,
+  "restaurants_per_city": {
+    "Bengaluru": 20,
+    "Mumbai": 20,
+    "Delhi": 20,
+    "Hyderabad": 20,
+    "Pune": 20,
+    "Chennai": 20
+  },
+  "restaurants_per_cuisine": {
+    "South Indian": 18,
+    "Chinese": 15,
+    "Biryani": 14,
+    "Street Food": 15,
+    "Healthy": 15,
+    "Desserts": 13,
+    "North Indian": 15,
+    "Seafood": 15
+  },
+  "closed_restaurants": [
+    "R013",
+    "R026",
+    "R039",
+    "R052",
+    "R065",
+    "R078",
+    "R091",
+    "R104",
+    "R117"
+  ],
+  "dishes_per_veg_type": {
+    "veg": 2032,
+    "nonveg": 775,
+    "egg": 193
+  },
+  "jain_friendly_dishes": 768,
+  "price_band_distribution": {
+    "1": 29,
+    "2": 56,
+    "3": 35
+  },
+  "allergen_counts": {
+    "dairy": 860,
+    "egg": 255,
+    "gluten": 732,
+    "peanut": 372,
+    "shellfish": 191,
+    "soy": 375,
+    "tree_nut": 348
+  },
+  "flagged_description_ids": [
+    "R007",
+    "R023",
+    "R041",
+    "R058",
+    "R077",
+    "R096",
+    "R111",
+    "R118"
+  ],
+  "flagged_description_count": 8,
+  "warnings": [
+    {
+      "code": "SPICE_ZERO_VALUES",
+      "message": "430 dishes use spice_level 0 (the README mentions 1-5). Preserved as supplied."
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data, SQLite databases, logs and scratch files
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+*.out.txt
+
+# Supplied archive extraction at repo root (dataset/raw is the canonical copy)
+/1797832421911-twiggy_genie_v1/
+/1797832421911-twiggy_genie_v1.zip
+
+# Frontend dependencies and build intermediates.
+# The exported static site in /frontend_dist IS tracked so the app can be served
+# immediately after checkout, and is rebuilt inside the Docker image.
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

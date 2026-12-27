@@ -1,0 +1,52 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: twiggy-genie:local
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/twiggy.db}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env or your shell (at least 16 characters)}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      # Optional LLM-assisted intent parsing. Every tool call and safety check
+      # stays deterministic and server-enforced whether or not this is set.
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    volumes:
+      - twiggy_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/readyz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+
+  # Optional PostgreSQL service. Start it with:
+  #   docker compose --profile postgres up -d --build
+  # and set DATABASE_URL=postgresql+psycopg://twiggy:twiggy@postgres:5432/twiggy
+  # (the default compose run uses the SQLite database on the twiggy_data volume).
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-twiggy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-twiggy}
+      POSTGRES_DB: ${POSTGRES_DB:-twiggy}
+    volumes:
+      - twiggy_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-twiggy} -d ${POSTGRES_DB:-twiggy}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  twiggy_data:
+  twiggy_pgdata:

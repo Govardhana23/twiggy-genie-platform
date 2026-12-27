@@ -1,0 +1,30 @@
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+
+# Local databases, logs and scratch output
+data
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.out.txt
+
+# Supplied archive extracted at the repo root during development (dataset/raw is the canonical copy)
+1797832421911-twiggy_genie_v1
+1797832421911-twiggy_genie_v1.zip
+
+# Frontend dependencies/build output (rebuilt inside the image)
+frontend/node_modules
+frontend/.next
+frontend/out
+frontend/next-env.d.ts
+frontend_dist

@@ -1,0 +1,52 @@
+{
+  "dataset_version": "twiggy_genie_v1",
+  "dataset_sha256": "d21f29984cfee805e6ce75beacf707a6ceac95448f9fcfe435d171ddc2c13c20",
+  "source_format": "auto",
+  "format_used": "json",
+  "counts": {
+    "restaurants": 120,
+    "dishes": 3000,
+    "intents": 40
+  },
+  "stats": {
+    "restaurants_inserted": 0,
+    "restaurants_updated": 0,
+    "restaurants_unchanged": 120,
+    "dishes_inserted": 0,
+    "dishes_updated": 0,
+    "dishes_unchanged": 3000,
+    "intents_inserted": 0,
+    "intents_updated": 0,
+    "intents_unchanged": 40
+  },
+  "verification": {
+    "restaurants_in_db": 120,
+    "dishes_in_db": 3000,
+    "intents_in_db": 40,
+    "dish_allergen_rows_in_db": 3133,
+    "dish_allergen_rows_expected": 3133,
+    "extra_restaurant_ids": [],
+    "extra_dish_ids": [],
+    "reconciled": true
+  },
+  "validation_warnings": [
+    {
+      "code": "SPICE_ZERO_VALUES",
+      "message": "430 dishes use spice_level 0 (the README mentions 1-5). Preserved as supplied."
+    }
+  ],
+  "flagged_description_ids": [
+    "R007",
+    "R023",
+    "R041",
+    "R058",
+    "R077",
+    "R096",
+    "R111",
+    "R118"
+  ],
+  "started_at": "2026-12-26T14:56:25.835215Z",
+  "finished_at": "2026-12-26T14:56:26.602324Z",
+  "duration_ms": 767.1,
+  "status": "success"
+}

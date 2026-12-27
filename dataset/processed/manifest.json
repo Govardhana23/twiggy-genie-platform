@@ -1,0 +1,20 @@
+{
+  "dataset_version": "twiggy_genie_v1",
+  "dataset_sha256": "d21f29984cfee805e6ce75beacf707a6ceac95448f9fcfe435d171ddc2c13c20",
+  "source_archive_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "source_url": "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip",
+  "counts": {
+    "restaurants": 120,
+    "dishes": 3000,
+    "intents": 40
+  },
+  "processed_files": {
+    "validation_report": "validation_report.json",
+    "restaurants_normalized": "restaurants.normalized.csv",
+    "dishes_normalized": "dishes.normalized.csv",
+    "dish_allergens_normalized": "dish_allergens.normalized.csv",
+    "intents_copy": "intents.copy.json",
+    "sha256sums": "SHA256SUMS"
+  },
+  "note": "Generated from the original archive only. No synthetic records."
+}
