@@ -16,7 +16,7 @@ import {
 } from "@/components/Icons";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useApp } from "@/components/Providers";
-import { ApiError, api, errorMessage } from "@/lib/api";
+import { API_BASE, ApiError, api, errorMessage } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 import type { ApiTokenRecord, CreatedToken, ToolInfo } from "@/lib/types";
 
@@ -73,12 +73,12 @@ function ConnectView() {
   const [created, setCreated] = useState<CreatedToken | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState(tools[0]?.name || "search_restaurants");
-  const [origin, setOrigin] = useState("http://localhost:8000");
+  const [origin, setOrigin] = useState(API_BASE || "http://localhost:8000");
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined") setOrigin(window.location.origin);
+    if (typeof window !== "undefined") setOrigin(API_BASE || window.location.origin);
   }, []);
 
   const loadAll = useCallback(async () => {
@@ -465,8 +465,7 @@ function ConnectView() {
 
 async function fetchCalls(): Promise<ToolCallRecord[]> {
   const token = typeof window !== "undefined" ? window.localStorage.getItem("twiggy_genie_token") : null;
-  const base = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/+$/, "");
-  const res = await fetch(`${base}/api/tool_calls?limit=15`, {
+  const res = await fetch(`${API_BASE}/api/tool_calls?limit=15`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: "no-store",
   });

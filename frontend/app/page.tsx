@@ -18,7 +18,7 @@ import {
   IconTerminal,
 } from "@/components/Icons";
 import { useApp } from "@/components/Providers";
-import { api, errorMessage } from "@/lib/api";
+import { API_BASE, api, errorMessage } from "@/lib/api";
 
 const FEATURES = [
   {
@@ -385,8 +385,8 @@ export default function LandingPage() {
             <div>
               <span className="eyebrow">Developers</span>
               <Link href="/connect">Connect MCP</Link>
-              <a href="/docs" target="_blank" rel="noreferrer">REST API docs</a>
-              <a href="/api/meta" target="_blank" rel="noreferrer">API metadata</a>
+              <a href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">REST API docs</a>
+              <a href={`${API_BASE}/api/meta`} target="_blank" rel="noreferrer">API metadata</a>
             </div>
           </div>
         </div>

@@ -554,18 +554,25 @@ discarded; only the report remains. A sample run takes about 35–45 seconds.
 - **PostgreSQL** was verified through the compose `postgres` profile (PostgreSQL 16.15): seeding,
   `/readyz`, the full frontend/API smoke script, and a 10-way concurrent `place_order` race on a single
   confirmation (one `200`, nine `409 CONFIRMATION_ALREADY_USED`, one persisted order).
-- **Render**: `render.yaml` defines a free Docker web service (`runtime: docker`, `/readyz` health
-  check, Render-generated `JWT_SECRET`, `RENDER_EXTERNAL_HOSTNAME` auto-added to the MCP Host/Origin
-  allowlist). The Render-like runtime was verified locally: the image listened on `PORT=10000`,
-  passed all 50 smoke checks, accepted `Host: twiggy-genie.onrender.com` on `/mcp`, and rejected a
-  forged host with `421`.
+- **Render + GitHub Pages (live)**: the static frontend is served directly at
+  <https://govardhana23.github.io/twiggy-genie-platform/> (GitHub Pages; built with
+  `NEXT_PUBLIC_BASE_PATH=/twiggy-genie-platform` and
+  `NEXT_PUBLIC_API_BASE=https://twiggy-genie-govardhana.onrender.com`, with `CORS_ORIGINS` and
+  `MCP_ALLOWED_ORIGINS` allowing the Pages origin) and calls the Render Docker web service at
+  <https://twiggy-genie-govardhana.onrender.com/> (`/readyz`, `/docs`, `/mcp`). The Render service in
+  Singapore uses a free Render PostgreSQL database for persistence; `RENDER_EXTERNAL_HOSTNAME` is
+  auto-added to the MCP Host/Origin allowlist. The full 50-check smoke test passed against the
+  deployed service. The Render-like runtime was also verified locally: the image listened on
+  `PORT=10000`, accepted an allowlisted `Host` on `/mcp`, and rejected a forged host.
 - **CI** (`.github/workflows/ci.yml`): Python 3.11 + Node 24; dataset validation with archive
   signature, `pytest -q`, `npm ci && npm run typecheck && npm run export`, and the full evaluation
   runner; uploads evaluation reports as artifacts.
-- **Limitations**: the source is published publicly at <https://github.com/Govardhana23/twiggy-genie-platform>,
-  but no permanent external hosting or durable public URL was provisioned (no hosting credentials).
-  Public access was verified temporarily through a Cloudflare Quick Tunnel with `MCP_ALLOWED_HOSTS`
-  set. Payment and delivery tracking are simulated; the default agent is deterministic/offline.
+- **Limitations**: hosting runs on free tiers — the Render web service spins down after 15 minutes
+  without traffic (cold start on the next request), and the free Render PostgreSQL database expires
+  on 2027-01-27. After expiry, keep the service online by providing a paid/persistent PostgreSQL via
+  `DATABASE_URL` (or fall back to SQLite with `DATABASE_URL=sqlite:///./data/twiggy.db`, which
+  re-seeds the catalog on every restart). Payment and delivery tracking are simulated; the default
+  agent is deterministic/offline.
 
 ---
 

@@ -17,7 +17,8 @@ arrives from the chat agent, the REST API or an external MCP client.
 | Source dataset | `dataset/raw/twiggy_genie_v1/` |
 | Evaluation report | [`evaluations/reports/eval_report.md`](evaluations/reports/eval_report.md) |
 | Public repository | <https://github.com/Govardhana23/twiggy-genie-platform> |
-| Live app (public) | <https://govardhana23.github.io/twiggy-genie-platform/> → <https://dose-releases-southampton-ahead.trycloudflare.com/> |
+| Live app (public) | <https://govardhana23.github.io/twiggy-genie-platform/> (GitHub Pages frontend) |
+| Live API + MCP | <https://twiggy-genie-govardhana.onrender.com/> (`/docs`, `/mcp`) |
 | Architecture deep-dive | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 
 ---
@@ -33,11 +34,11 @@ arrives from the chat agent, the REST API or an external MCP client.
 - **Tests** — **40 passed** (`pytest -q`), covering dataset integrity, auth/profiles, every tool guardrail, the agent, confirmations, concurrent checkout/cancel races, and MCP Host/Origin allowlists (including Render's auto-injected hostname).
 - **Deployment files** — multi-stage `Dockerfile`, `docker-compose.yml` (SQLite by default, optional PostgreSQL profile), `.env.example`, GitHub Actions CI workflow.
 - **Public repository** — published at [Govardhana23/twiggy-genie-platform](https://github.com/Govardhana23/twiggy-genie-platform) (public, branch `main`).
-- **Live public access** — running now at <https://dose-releases-southampton-ahead.trycloudflare.com/> (HTTPS via Cloudflare Quick Tunnel, `MCP_ALLOWED_HOSTS` set to the tunnel host). The stable entry link <https://govardhana23.github.io/twiggy-genie-platform/> (GitHub Pages, `docs/index.html`) redirects to the live instance; verified externally with DNS-over-HTTPS and a third-party fetch (`/readyz` 200 with all 120 restaurants / 3,000 dishes / 40 intents).
+- **Live public access** — the frontend is served directly at <https://govardhana23.github.io/twiggy-genie-platform/> (GitHub Pages, static export built with `NEXT_PUBLIC_BASE_PATH=/twiggy-genie-platform` and `NEXT_PUBLIC_API_BASE=https://twiggy-genie-govardhana.onrender.com`), backed by a Render Docker web service in Singapore at <https://twiggy-genie-govardhana.onrender.com> with Render PostgreSQL. `RENDER_EXTERNAL_HOSTNAME` is auto-added to the `/mcp` allowlist; public smoke test 50/50 passed (including signup, chat SSE, confirmation-gated order placement, MCP token/tools, tracking and cancellation).
 
 ### Honest scope notes
 
-- **Live now via an encrypted tunnel; permanent hosting still needs a cloud account.** The app is publicly reachable at <https://dose-releases-southampton-ahead.trycloudflare.com/> and through the GitHub Pages redirect <https://govardhana23.github.io/twiggy-genie-platform/>. Because no hosting-provider credentials exist on the build machine (only GitHub access), the instance runs on the development host through a Cloudflare Quick Tunnel rather than a permanent 24/7 cloud service — it stays online while that host and tunnel process are running. For always-on hosting, deploy the included `Dockerfile` to any container host and set `JWT_SECRET`, a persistent `DATABASE_URL`, and `MCP_ALLOWED_HOSTS` to the public hostname.
+- **Hosting is independent of this machine, with free-tier caveats.** GitHub Pages serves the static UI and Render runs the API/MCP service and a free PostgreSQL database (created 2026-12-28; Render free databases expire 2027-01-27). Render's free web service spins down after 15 minutes without traffic, so the first request may take ~30–60s to cold-start. Before the database expires, create a paid Render PostgreSQL (or other managed Postgres) and update `DATABASE_URL` on the Render service; `render.yaml` declares the same free web + database resources for one-click Blueprint deploys. Without a database the app falls back to SQLite and re-seeds the 120 restaurants / 3,000 dishes / 40 intents on each restart (user accounts and orders are then ephemeral).
 - **Order tracking is a deterministic simulator** (default: one stage every 30 seconds). There is no real payment gateway, kitchen, courier or push notification. Orders and cart totals use real catalog prices; delivery fee and tax are ₹0 as specified.
 - **The default agent is deterministic and offline.** Setting `LLM_API_KEY` enables an optional OpenAI-compatible model that may only suggest extra search hints; it never executes tools, sees raw catalog data, or controls prices, safety, confirmations or addresses.
 
@@ -468,18 +469,46 @@ PostgreSQL 16.15, served `/readyz` (120 restaurants / 3,000 dishes / 3,133 aller
 full `scripts/smoke_frontend.py` run, and handled 10 simultaneous `place_order` calls carrying the same
 confirmation ID as exactly **one** order plus nine `409 CONFIRMATION_ALREADY_USED` responses.
 
+### Live deployment (Render + GitHub Pages)
+
+The live instance uses:
+
+- **Backend / API / MCP** — Render free Docker web service `twiggy-genie-govardhana` in Singapore:
+  <https://twiggy-genie-govardhana.onrender.com/> (`GET /readyz`, Swagger at `/docs`, Streamable HTTP
+  MCP at `/mcp`). Environment: `ENVIRONMENT=production`, Render-generated `JWT_SECRET`,
+  `CORS_ORIGINS` including `https://govardhana23.github.io`,
+  `MCP_ALLOWED_ORIGINS=https://govardhana23.github.io`, and `DATABASE_URL` pointing at Render
+  PostgreSQL `twiggy-genie-db`. `RENDER_EXTERNAL_HOSTNAME` auto-adds the service host to the MCP
+  Host/Origin allowlist.
+- **Frontend** — static Next.js export committed to `docs/` and served directly by GitHub Pages at
+  <https://govardhana23.github.io/twiggy-genie-platform/>. It calls the Render API cross-origin.
+  Rebuild for Pages with:
+
+  ```bash
+  cd frontend
+  NEXT_PUBLIC_API_BASE=https://twiggy-genie-govardhana.onrender.com \
+  NEXT_PUBLIC_BASE_PATH=/twiggy-genie-platform npm run build
+  # copy frontend/out/* into docs/, preserving docs/.nojekyll
+  ```
+
+- **Persistence / caveats** — free Render web services spin down after 15 minutes idle (cold start
+  on the next request), and the free PostgreSQL database expires on 2027-01-27. For permanent
+  durability, attach a paid Render PostgreSQL or persistent disk and update `DATABASE_URL`.
+
 ### Deploy on Render
 
-[`render.yaml`](render.yaml) is a Render Blueprint for a free Docker web service:
+[`render.yaml`](render.yaml) is a Render Blueprint for a free Docker web service plus a free Render
+PostgreSQL database:
 
 - Builds `./Dockerfile` (static Next.js export + FastAPI/MCP runtime) and listens on Render's `$PORT`.
 - Health check path is `/readyz`.
 - `JWT_SECRET` is generated by Render (`generateValue: true`) and never committed.
 - `RENDER_EXTERNAL_HOSTNAME` is injected by Render and automatically added to the `/mcp` Host/Origin
   allowlist, so MCP clients can call `https://<service>.onrender.com/mcp` out of the box.
-- Free plan spins down after inactivity (first request cold-starts it again) and has an ephemeral
-  filesystem: the catalog is re-seeded on every deploy/restart, while user accounts and orders reset.
-  Attach a persistent disk or Render Postgres (setting `DATABASE_URL`) on a paid plan for durable data.
+- `DATABASE_URL` is wired from the `twiggy-genie-db` database via `fromDatabase`. Free PostgreSQL
+  databases expire 30 days after creation; upgrade to a paid database (or attach a persistent disk
+  and set `DATABASE_URL=sqlite:///./data/twiggy.db`) for durable data.
+- Free web services spin down after inactivity (the first request cold-starts them again).
 
 Deploy with the Blueprint:
 
@@ -530,7 +559,7 @@ frontend_dist/           exported static frontend served by FastAPI (tracked for
 scripts/                 validate_dataset.py, import_dataset.py, smoke_frontend.py
 backend/tests/           pytest suite (40 tests)
 Dockerfile, docker-compose.yml, render.yaml, .dockerignore, .env.example
-docs/                    GitHub Pages redirect entry page
+docs/                    GitHub Pages static frontend (built separately from frontend/, basePath /twiggy-genie-platform)
 .github/workflows/ci.yml
 ```
 
